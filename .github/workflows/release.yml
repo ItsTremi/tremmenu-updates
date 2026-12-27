@@ -1,0 +1,17 @@
+name: release
+# A new version in latest.json becomes a release. That is where the mod looks for updates.
+on:
+  push:
+    branches: [main]
+    paths: [latest.json]
+permissions: { contents: write }
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - env: { GH_TOKEN: "${{ github.token }}" }
+        run: |
+          version=$(jq -r .version latest.json)
+          echo "$(jq -r .sha256 latest.json)  tremmenu.jar" | sha256sum -c
+          gh release create "v$version" tremmenu.jar latest.json --title "TremMenu $version" --notes "Put tremmenu.jar in your mods folder, with Fabric API and Hotwire."
